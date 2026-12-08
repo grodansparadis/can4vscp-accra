@@ -7,6 +7,7 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- Fixed measurement float byte order (now MSB first) and class bit 8 (256, not 512).
 - Fixed counter reload values, alarm bits, and decision-matrix CAN filters.
 - Corrected spelling in firmware and documentation.
 - Updated license to CERN (647b2be)

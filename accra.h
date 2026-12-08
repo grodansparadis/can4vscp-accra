@@ -463,10 +463,10 @@
 
 #define VSCP_EEPROM_BOOTLOADER_FLAG             0x00	// Reserved for bootloader
 
-#define VSCP_EEPROM_NICKNAME                    0x01	// Persistant nickname id storage
-#define VSCP_EEPROM_SEGMENT_CRC                 0x02	// Persistant segment crc storage
-#define VSCP_EEPROM_CONTROL1                    0x03	// Persistant control byte
-#define VSCP_EEPROM_CONTROL2                    0x04	// Persistant control byte
+#define VSCP_EEPROM_NICKNAME                    0x01	// Persistent nickname id storage
+#define VSCP_EEPROM_SEGMENT_CRC                 0x02	// Persistent segment crc storage
+#define VSCP_EEPROM_CONTROL1                    0x03	// Persistent control byte
+#define VSCP_EEPROM_CONTROL2                    0x04	// Persistent control byte
 
 //#define EEPROM_ZONE                           0x05	// Zone node belongs to
 //#define EEPROM_SUBZONE                        0x06	// Subzone node belongs to

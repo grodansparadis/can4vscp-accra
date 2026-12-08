@@ -2341,7 +2341,7 @@
         <action code="0x05">                
         <name lang="en">Count</name>
             <description lang="en">
-            Add or subtract one from a counter depening on its count direction
+            Add or subtract one from a counter depending on its count direction
             setting.
             </description>
             <param>                         
@@ -2416,7 +2416,7 @@
         </event>
         
         <event class="0x001" type="0x01" >
-            <name lang="en">Alarm occured</name>                    
+            <name lang="en">Alarm occurred</name>                    
             <description lang="en">
             If an alarm is armed this event is sent when it occurs and the corresponding 
             alarm bit is set in the alarm register.
@@ -2425,7 +2425,7 @@
             <data offset="0" >                      
             <name lang="en">Index</name>
             <description lang="en">
-            Counter alarm has occured on (0-3).
+            Counter alarm has occurred on (0-3).
             </description>          
             </data>
             <data offset="1" >                      

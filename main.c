@@ -153,7 +153,7 @@ uint8_t counter_control_shadow[ 4 ];
 BOOL bReloadCounter0;
 BOOL bReloadCounter1;
 
-// Set to true when an alarm condition is met. Will be reseted
+// Set to true when an alarm condition is met. Will be reset
 // when alarmcondition is not met.
 BOOL bCounterAlarm[ 4 ];
 BOOL bFreqLowAlarm[ 4 ];
@@ -1254,13 +1254,13 @@ void doApplicationOneSecondWork(void)
             
             // Set data
             uint8_t *p = (uint8_t *)&val;
-            data[ 4 ] = p[ 3 ];
-            data[ 3 ] = p[ 2 ];
-            data[ 2 ] = p[ 1 ];
-            data[ 1 ] = p[ 0 ];
+            data[ 1 ] = p[ 3 ];     // MSB first (the PIC is little endian)
+            data[ 2 ] = p[ 2 ];
+            data[ 3 ] = p[ 1 ];
+            data[ 4 ] = p[ 0 ];
             
   
-            uint16_t vscpclass = (( eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_LINEARIZATION_EVENT_SETTING_CH0 + 3*i ] ) & MEASUREMENT_CTRL_CLASS_BIT_8 ) ? 512 : 0 ) +
+            uint16_t vscpclass = (( eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_LINEARIZATION_EVENT_SETTING_CH0 + 3*i ] ) & MEASUREMENT_CTRL_CLASS_BIT_8 ) ? 256 : 0 ) +
                         eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_LINEARIZATION_EVENT_CLASS_CH0 + 3*i ] );
             uint8_t vscptype = eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_LINEARIZATION_EVENT_TYPE_CH0 + 3*i ] );
                     

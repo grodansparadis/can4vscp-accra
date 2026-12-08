@@ -53,7 +53,7 @@ Frequency value as 32-bit floating point value with MSB in first byte.</td>
 <td><a href="http://www.vscp.org/docs/vscpspec/doku.php?id=class1.measurement">CLASS1.MEASUREMENT (10) Type=x</a></td>
 <td>Measurement values of all kinds can be sent as a result of linearization. For example can an input counting S0 pulses be translated to KWh and watt<br />
 <br />
-The data is always a 32-bit floating point value and the and the counter is in the sensor index bits of the data coding byte. Unit and measurement type is configurable.</td>
+The data is always a 32-bit floating point value and the counter is in the sensor index bits of the data coding byte. Unit and measurement type is configurable.</td>
 </tr>
 </tbody>
 </table>

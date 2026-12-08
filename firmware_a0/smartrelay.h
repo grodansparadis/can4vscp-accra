@@ -128,8 +128,8 @@
 
 // --------------------------------------------------------------------------------
 
-#define REG_DESCION_MATRIX                  72	// Start of matrix
-#define DESCION_MATRIX_ELEMENTS             7
+#define REG_DECISION_MATRIX                  72	// Start of matrix
+#define DECISION_MATRIX_ELEMENTS             7
 
 // * * * Actions * * *
 #define ACTION_NOOP                         0

@@ -38,8 +38,8 @@
 #define THIS_MODULE_MINOR_VERSION		0
 #define THIS_MODULE_SUBMINOR_VERSION	1
 
-#define DESCION_MATRIX_ELEMENTS			64  # elements in DM
-#define REG_DESCION_MATRIX				120  # Paged matrix
+#define DECISION_MATRIX_ELEMENTS			64  # elements in DM
+#define REG_DECISION_MATRIX				120  # Paged matrix
 
 // Module registers
 #define REG_ZONE						2    // Must be last used pos!!!!!!!!

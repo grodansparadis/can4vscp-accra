@@ -511,9 +511,9 @@ void init_app_eeprom(void) {
 
     // * * * Decision Matrix * * *
     // All elements disabled.
-    for (i = 0; i < DESCION_MATRIX_ELEMENTS; i++) {
+    for (i = 0; i < DECISION_MATRIX_ELEMENTS; i++) {
         for (j = 0; j < 8; j++) {
-            writeEEPROM(VSCP_EEPROM_END + REG_DESCION_MATRIX + i * 8 + j, 0);
+            writeEEPROM(VSCP_EEPROM_END + REG_DECISION_MATRIX + i * 8 + j, 0);
         }
     }
 
@@ -853,7 +853,7 @@ uint8_t vscp_readAppReg(uint8_t reg) {
         }
     } else if (reg <= EEPROM_LAST_POS) {
         rv = readEEPROM(VSCP_EEPROM_END + reg);
-    } else if (reg >= REG_DESCION_MATRIX) {
+    } else if (reg >= REG_DECISION_MATRIX) {
         rv = readEEPROM(VSCP_EEPROM_END + reg);
     }
 
@@ -1150,7 +1150,7 @@ uint8_t vscp_writeAppReg(uint8_t reg, uint8_t val) {
     } else if (reg <= EEPROM_LAST_POS) {
         writeEEPROM(VSCP_EEPROM_END + reg, val);
         rv = readEEPROM(VSCP_EEPROM_END + reg);
-    } else if (reg >= REG_DESCION_MATRIX) {
+    } else if (reg >= REG_DECISION_MATRIX) {
         writeEEPROM(VSCP_EEPROM_END + reg, val);
         rv = readEEPROM(VSCP_EEPROM_END + reg);
     }
@@ -1201,8 +1201,8 @@ void sendDMatrixInfo(void) {
     vscp_omsg.class = VSCP_CLASS1_PROTOCOL;
     vscp_omsg.type = VSCP_TYPE_PROTOCOL_GET_MATRIX_INFO_RESPONSE;
 
-    vscp_omsg.data[ 0 ] = DESCION_MATRIX_ELEMENTS;
-    vscp_omsg.data[ 1 ] = REG_DESCION_MATRIX;
+    vscp_omsg.data[ 0 ] = DECISION_MATRIX_ELEMENTS;
+    vscp_omsg.data[ 1 ] = REG_DECISION_MATRIX;
 
     vscp_sendEvent(); // Send data
 }
@@ -1242,17 +1242,17 @@ void doDM(void) {
     // Don't deal with the control functionality
     if (VSCP_CLASS1_PROTOCOL == vscp_imsg.class) return;
 
-    for (i = 0; i < DESCION_MATRIX_ELEMENTS; i++) {
+    for (i = 0; i < DECISION_MATRIX_ELEMENTS; i++) {
 
         // Get DM flags for this row
-        dmflags = readEEPROM(VSCP_EEPROM_END + REG_DESCION_MATRIX + 1 + (8 * i));
+        dmflags = readEEPROM(VSCP_EEPROM_END + REG_DECISION_MATRIX + 1 + (8 * i));
 
         // Is the DM row enabled?
         if (dmflags & VSCP_DM_FLAG_ENABLED) {
 
             // Should the originating id be checked and if so is it the same?
             if ((dmflags & VSCP_DM_FLAG_CHECK_OADDR) &&
-                    (vscp_imsg.oaddr != readEEPROM(VSCP_EEPROM_END + REG_DESCION_MATRIX + (8 * i)))) {
+                    (vscp_imsg.oaddr != readEEPROM(VSCP_EEPROM_END + REG_DECISION_MATRIX + (8 * i)))) {
                 continue;
             }
 
@@ -1267,20 +1267,20 @@ void doDM(void) {
 
             class_filter = (dmflags & VSCP_DM_FLAG_CLASS_FILTER)*256 +
                     readEEPROM(VSCP_EEPROM_END +
-                    REG_DESCION_MATRIX +
+                    REG_DECISION_MATRIX +
                     (8 * i) +
                     VSCP_DM_POS_CLASSFILTER);
             class_mask = (dmflags & VSCP_DM_FLAG_CLASS_MASK)*256 +
                     readEEPROM(VSCP_EEPROM_END +
-                    REG_DESCION_MATRIX +
+                    REG_DECISION_MATRIX +
                     (8 * i) +
                     VSCP_DM_POS_CLASSMASK);
             type_filter = readEEPROM(VSCP_EEPROM_END +
-                    REG_DESCION_MATRIX +
+                    REG_DECISION_MATRIX +
                     (8 * i) +
                     VSCP_DM_POS_TYPEFILTER);
             type_mask = readEEPROM(VSCP_EEPROM_END +
-                    REG_DESCION_MATRIX +
+                    REG_DECISION_MATRIX +
                     (8 * i) +
                     VSCP_DM_POS_TYPEMASK);
 
@@ -1288,30 +1288,30 @@ void doDM(void) {
                     !((type_filter ^ vscp_imsg.type) & type_mask)) {
 
                 // OK Trigger this action
-                switch (readEEPROM(VSCP_EEPROM_END + REG_DESCION_MATRIX + (8 * i) + VSCP_DM_POS_ACTION)) {
+                switch (readEEPROM(VSCP_EEPROM_END + REG_DECISION_MATRIX + (8 * i) + VSCP_DM_POS_ACTION)) {
 
                     case ACTION_ON: // Enable relays in arg. bitarry
-                        doActionOn(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DESCION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
+                        doActionOn(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DECISION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
                         break;
 
                     case ACTION_OFF: // Disable relays in arg. bitarry
-                        doActionOff(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DESCION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
+                        doActionOff(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DECISION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
                         break;
 
                     case ACTION_PULSE: // Pulse relays in arg. bitarry, zone, subzone
-                        doActionPulse(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DESCION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
+                        doActionPulse(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DECISION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
                         break;
 
                     case ACTION_STATUS: // Send status for all relays
-                        doActionStatus(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DESCION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
+                        doActionStatus(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DECISION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
                         break;
 
                     case ACTION_DISABLE: // Disable realys in bitarray
-                        doActionDisable(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DESCION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
+                        doActionDisable(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DECISION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
                         break;
 
                     case ACTION_TOGGLE: // Toggle relay(s)
-                        doActionToggle(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DESCION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
+                        doActionToggle(dmflags, readEEPROM(VSCP_EEPROM_END + REG_DECISION_MATRIX + (8 * i) + VSCP_DM_POS_ACTIONPARAM));
                         break;
 
                 } // case

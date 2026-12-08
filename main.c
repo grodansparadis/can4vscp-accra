@@ -133,7 +133,7 @@ const uint8_t vscp_deviceURL[] = "www.eurosource.se/accra_1.xml";
 
 volatile unsigned long measurement_clock_sec;  // Clock for one second work
 
-uint16_t sendTimer;         // Timer for CAN send
+volatile uint16_t sendTimer; // Timer for CAN send
 uint8_t seconds;            // Counter for seconds
 uint8_t minutes;            // Counter for minutes
 uint8_t hours;              // Counter for hours
@@ -250,10 +250,10 @@ const uint16_t reg2eeprom_pg0[] = {
     /* REG0_ACCRA_FREQ_REPORT_INTERVAL_CH1    */        VSCP_EEPROM_END + 59,
     /* REG0_ACCRA_FREQ_REPORT_INTERVAL_CH2    */        VSCP_EEPROM_END + 60,
     /* REG0_ACCRA_FREQ_REPORT_INTERVAL_CH3    */        VSCP_EEPROM_END + 61,  
-    /* REG0_ACCRA_MESURMENT_REPORT_INTERVAL_CH0 */      VSCP_EEPROM_END + 62, 
-    /* REG0_ACCRA_MESURMENT_REPORT_INTERVAL_CH1 */      VSCP_EEPROM_END + 63, 
-    /* REG0_ACCRA_MESURMENT_REPORT_INTERVAL_CH2 */      VSCP_EEPROM_END + 64, 
-    /* REG0_ACCRA_MESURMENT_REPORT_INTERVAL_CH3 */      VSCP_EEPROM_END + 65,
+    /* REG0_ACCRA_MEASUREMENT_REPORT_INTERVAL_CH0 */      VSCP_EEPROM_END + 62,
+    /* REG0_ACCRA_MEASUREMENT_REPORT_INTERVAL_CH1 */      VSCP_EEPROM_END + 63,
+    /* REG0_ACCRA_MEASUREMENT_REPORT_INTERVAL_CH2 */      VSCP_EEPROM_END + 64,
+    /* REG0_ACCRA_MEASUREMENT_REPORT_INTERVAL_CH3 */      VSCP_EEPROM_END + 65,
     /* REG0_ACCRA_LINEARIZATION_EVENT_SETTING_CH0 */    VSCP_EEPROM_END + 66,
     /* REG0_ACCRA_LINEARIZATION_EVENT_CLASS_CH0 */      VSCP_EEPROM_END + 67,
     /* REG0_ACCRA_LINEARIZATION_EVENT_TYPE_CH0 */       VSCP_EEPROM_END + 68,
@@ -365,6 +365,16 @@ const uint16_t reg2eeprom_pg2[] = {
 };
 
 #define DECISION_MATRIX_EEPROM_START                    VSCP_EEPROM_END + 150     // always one after above
+
+static uint32_t counterReloadValue(uint8_t channel)
+{
+    uint8_t reg = REG0_ACCRA_COUNTER_RELOAD_CH0_0 + (4 * channel);
+
+    return ((uint32_t)eeprom_read(reg2eeprom_pg0[reg]) << 24) |
+            ((uint32_t)eeprom_read(reg2eeprom_pg0[reg + 1]) << 16) |
+            ((uint32_t)eeprom_read(reg2eeprom_pg0[reg + 2]) << 8) |
+            (uint32_t)eeprom_read(reg2eeprom_pg0[reg + 3]);
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 // Isr() 	- Interrupt Service Routine
@@ -794,7 +804,7 @@ void init_app_eeprom(void)
         eeprom_write( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH3_MSB + i ], 0 );
         eeprom_write( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_REPORT_INTERVAL_CH0 + i ], 0 );
         eeprom_write( reg2eeprom_pg0[ REG0_ACCRA_FREQ_REPORT_INTERVAL_CH0 + i ], 0 );
-        eeprom_write( reg2eeprom_pg0[ REG0_ACCRA_MESURMENT_REPORT_INTERVAL_CH0 + i ], 0 );
+        eeprom_write( reg2eeprom_pg0[ REG0_ACCRA_MEASUREMENT_REPORT_INTERVAL_CH0 + i ], 0 );
     }
     
     // Counter hysteresis
@@ -881,7 +891,7 @@ void init_app_eeprom(void)
     // * * * Decision Matrix * * *
     
     // All elements disabled.
-    for ( i = 0; i < DESCION_MATRIX_ROWS; i++ ) {
+    for ( i = 0; i < DECISION_MATRIX_ROWS; i++ ) {
         for ( j = 0; j < 8; j++ ) {
             eeprom_write( DECISION_MATRIX_EEPROM_START + i * 8 + j, 0 );
         }
@@ -903,20 +913,14 @@ void doWork(void)
     // Check for zero and if a reload is needed
     if ( bReloadCounter0 && 
             ( counter_control_shadow[ 0 ] & COUNTER_CTRL_RELOAD_ZERO ) ) {
-        counter[ 0 ] = eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH0_0 ] ) << 24 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH0_1 ] ) << 16 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH0_2 ] ) << 8 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH0_3 ] );
+        counter[ 0 ] = counterReloadValue( 0 );
         bReloadCounter0 = 0;
     }
     
     // Check for zero and if a reload is needed
     if ( bReloadCounter1 && 
             ( counter_control_shadow[ 1 ] & COUNTER_CTRL_RELOAD_ZERO ) ) {
-        counter[ 1 ] = eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH1_0 ] ) << 24 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH1_1 ] ) << 16 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH1_2 ] ) << 8 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH1_3 ] );
+        counter[ 1 ] = counterReloadValue( 1 );
         bReloadCounter1 = 0;
     }
     // Check if counter2 channel changed state
@@ -938,10 +942,7 @@ void doWork(void)
             // Check for zero and if a reload is needed
             if ( !counter[ 2 ] && 
                         ( counter_control_shadow[ 2 ] & COUNTER_CTRL_RELOAD_ZERO ) ) {
-                    counter[ 2 ] = eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH2_0 ] ) << 24 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH2_1 ] ) << 16 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH2_2 ] ) << 8 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH2_3 ] );
+                    counter[ 2 ] = counterReloadValue( 2 );
                 }
             
         }
@@ -965,10 +966,7 @@ void doWork(void)
             // Check for zero and if a reload is needed
             if ( !counter[ 3 ] && 
                         ( counter_control_shadow[ 3 ] & COUNTER_CTRL_RELOAD_ZERO ) ) {
-                    counter[ 3 ] = eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH3_0 ] ) << 24 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH3_1 ] ) << 16 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH3_2 ] ) << 8 +
-                                        eeprom_read( reg2eeprom_pg0[REG0_ACCRA_COUNTER_RELOAD_CH3_3 ] );
+                    counter[ 3 ] = counterReloadValue( 3 );
             }
             
         }
@@ -1017,7 +1015,7 @@ void doApplicationOneSecondWork(void)
             // if value is over limit and no alarm yet
             if ( ( counter[ i ] > alarmvalue ) && !bCounterAlarm[ i ] ) {
             
-                vscp_alarmstatus |= ALARM_COUNTER0 + i; // Flag that alarm occurred
+                vscp_alarmstatus |= ALARM_COUNTER0 << i; // Flag that alarm occurred
                 bCounterAlarm[ i ] = TRUE;
             
                 // Send alarm event
@@ -1052,7 +1050,7 @@ void doApplicationOneSecondWork(void)
             // if value is over limit and no alarm yet
             if ( frequency[ i ] < alarmvalue ) {
             
-                vscp_alarmstatus |= ALARM_COUNTER0 + i; // Flag that alarm occurred
+                vscp_alarmstatus |= ALARM_FREQUENCY0 << i; // Flag that alarm occurred
                 bFreqLowAlarm[ i ] = TRUE;
             
                 // Send alarm event
@@ -1087,7 +1085,7 @@ void doApplicationOneSecondWork(void)
             // if value is over limit and no alarm yet
             if ( ( frequency[ i ] > alarmvalue )  ) {
             
-                vscp_alarmstatus |= ALARM_FREQUENCY0 + i; // Flag that alarm occurred
+                vscp_alarmstatus |= ALARM_FREQUENCY0 << i; // Flag that alarm occurred
                 bFreqHighAlarm[ i ] = TRUE;
             
                 // Send alarm event
@@ -1187,11 +1185,11 @@ void doApplicationOneSecondWork(void)
                                                 MEASUREMENT_CTRL_ENABLED ) ) continue;
         
         // Interval must be non zero
-        if ( !eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_MESURMENT_REPORT_INTERVAL_CH0 + i ] ) ) continue;
+        if ( !eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_MEASUREMENT_REPORT_INTERVAL_CH0 + i ] ) ) continue;
         
         measurementReports[ i ]++;
         
-        if ( measurementReports[ i ] > eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_MESURMENT_REPORT_INTERVAL_CH0 + i ] ) ) {
+        if ( measurementReports[ i ] > eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_MEASUREMENT_REPORT_INTERVAL_CH0 + i ] ) ) {
             
             measurementReports[ i ] = 0;
             
@@ -1508,7 +1506,7 @@ uint8_t vscp_readAppReg(uint8_t reg)
     // * * *  Page 3  * * *
     else if ( 3 == vscp_page_select ) {
         
-        if ( reg < ( REG_DESCION_MATRIX + 8*DESCION_MATRIX_ROWS ) ) {
+        if ( reg < ( REG_DECISION_MATRIX + 8*DECISION_MATRIX_ROWS ) ) {
             rv = eeprom_read( DECISION_MATRIX_EEPROM_START + reg );
         }
         
@@ -1579,10 +1577,7 @@ uint8_t vscp_writeAppReg( uint8_t reg, uint8_t val )
             if ( 0x55 == val ) {
                 // If reload on zero is activated load value else set to zero
                 if ( counter_control_shadow[ 0 ] & COUNTER_CTRL_RELOAD_ZERO ) {
-                    counter[ 0 ] = eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH0_0 ] ) << 24 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH0_1 ] ) << 16 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH0_2 ] ) << 8 +
-                                        eeprom_read( reg2eeprom_pg0[REG0_ACCRA_COUNTER_RELOAD_CH0_3 ] );
+                    counter[ 0 ] = counterReloadValue( 0 );
                 }
                 else {
                     counter[ 0 ] = 0;
@@ -1601,10 +1596,7 @@ uint8_t vscp_writeAppReg( uint8_t reg, uint8_t val )
             if ( 0x55 == val ) {
                 // If reload on zero is activated load value else set to zero
                 if ( counter_control_shadow[ 1 ] & COUNTER_CTRL_RELOAD_ZERO ) {
-                    counter[ 1 ] = eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH1_0 ] ) << 24 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH1_1 ] ) << 16 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH1_2 ] ) << 8 +
-                                        eeprom_read( reg2eeprom_pg0[REG0_ACCRA_COUNTER_RELOAD_CH1_3 ] );
+                    counter[ 1 ] = counterReloadValue( 1 );
                 }
                 else {
                     counter[ 1 ] = 0;
@@ -1623,10 +1615,7 @@ uint8_t vscp_writeAppReg( uint8_t reg, uint8_t val )
             if ( 0x55 == val ) {
                 // If reload on zero is activated load value else set to zero
                 if ( counter_control_shadow[ 2 ] & COUNTER_CTRL_RELOAD_ZERO ) {
-                    counter[ 2 ] = eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH2_0 ] ) << 24 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH2_1 ] ) << 16 +
-                                        eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH2_2 ] ) << 8 +
-                                        eeprom_read( reg2eeprom_pg0[REG0_ACCRA_COUNTER_RELOAD_CH2_3 ] );
+                    counter[ 2 ] = counterReloadValue( 2 );
                 }
                 else {
                     counter[ 2 ] = 0;
@@ -1645,10 +1634,7 @@ uint8_t vscp_writeAppReg( uint8_t reg, uint8_t val )
             if ( 0x55 == val ) {
                 // If reload on zero is activated load value else set to zero
                 if ( counter_control_shadow[ 3 ] & COUNTER_CTRL_RELOAD_ZERO ) {
-                    counter[ 3 ] = (uint32_t)eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH3_0 ] ) << 24 +
-                                        (uint32_t)eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH3_1 ] ) << 16 +
-                                        (uint32_t)eeprom_read( reg2eeprom_pg0[ REG0_ACCRA_COUNTER_RELOAD_CH3_2 ] ) << 8 +
-                                        (uint32_t)eeprom_read( reg2eeprom_pg0[REG0_ACCRA_COUNTER_RELOAD_CH3_3 ] );
+                    counter[ 3 ] = counterReloadValue( 3 );
                 }
                 else {
                     counter[ 3 ] = 0;
@@ -1697,7 +1683,7 @@ uint8_t vscp_writeAppReg( uint8_t reg, uint8_t val )
     // * * *  Page 3  * * *
     else if ( 3 == vscp_page_select ) {
     
-        if ( reg < (REG_DESCION_MATRIX + DESCION_MATRIX_ROWS * 8) ) {
+        if ( reg < (REG_DECISION_MATRIX + DECISION_MATRIX_ROWS * 8) ) {
             eeprom_write( DECISION_MATRIX_EEPROM_START + reg, val );
             calculateSetFilterMask();  // Calculate new hardware filter
             rv = eeprom_read( DECISION_MATRIX_EEPROM_START + reg );
@@ -1722,8 +1708,8 @@ void sendDMatrixInfo(void)
     vscp_omsg.vscp_class = VSCP_CLASS1_PROTOCOL;
     vscp_omsg.vscp_type = VSCP_TYPE_PROTOCOL_GET_MATRIX_INFO_RESPONSE;
 
-    vscp_omsg.data[ 0 ] = DESCION_MATRIX_ROWS;
-    vscp_omsg.data[ 1 ] = REG_DESCION_MATRIX;
+    vscp_omsg.data[ 0 ] = DECISION_MATRIX_ROWS;
+    vscp_omsg.data[ 1 ] = REG_DECISION_MATRIX;
 
     vscp_sendEvent(); // Send data
 }
@@ -1790,10 +1776,10 @@ void doDM(void)
     // Don't deal with the protocol functionality
     if ( VSCP_CLASS1_PROTOCOL == vscp_imsg.vscp_class ) return;
 
-    for (i = 0; i<DESCION_MATRIX_ROWS; i++) {
+    for (i = 0; i<DECISION_MATRIX_ROWS; i++) {
 
         // Get DM flags for this row
-        dmflags = eeprom_read( DECISION_MATRIX_EEPROM_START + (8 * i) );
+        dmflags = eeprom_read( DECISION_MATRIX_EEPROM_START + (8 * i) + VSCP_DM_POS_FLAGS );
 
         // Is the DM row enabled?
         if ( dmflags & VSCP_DM_FLAG_ENABLED ) {
@@ -2048,12 +2034,12 @@ void vscp_goBootloaderMode( uint8_t algorithm )
 
 void vscp_getMatrixInfo(char *pData)
 {
-    pData[ 0 ] = DESCION_MATRIX_ROWS;  // Matrix is seven rows
-    pData[ 1 ] = REG_DESCION_MATRIX;   // Matrix start offset
+    pData[ 0 ] = DECISION_MATRIX_ROWS;  // Number of matrix rows
+    pData[ 1 ] = REG_DECISION_MATRIX;   // Matrix start offset
     pData[ 2 ] = 0;                    // Matrix start page
-    pData[ 3 ] = DESCION_MATRIX_PAGE;
+    pData[ 3 ] = DECISION_MATRIX_PAGE;
     pData[ 4 ] = 0;                    // Matrix end page
-    pData[ 5 ] = DESCION_MATRIX_PAGE;
+    pData[ 5 ] = DECISION_MATRIX_PAGE;
     pData[ 6 ] = 0;
 }
 
@@ -2202,6 +2188,8 @@ void calculateSetFilterMask( void )
 {
     uint8_t i,j;
     uint8_t lastOID;
+    uint8_t currentOID;
+    uint8_t haveLastOID = FALSE;
     uint32_t rowmask;
     uint32_t rowfilter;
 
@@ -2210,10 +2198,10 @@ void calculateSetFilterMask( void )
     uint32_t filter = 0x00000000;
 
     // Go through all DM rows
-    for ( i=0; i < DESCION_MATRIX_ROWS; i++ ) {
+    for ( i=0; i < DECISION_MATRIX_ROWS; i++ ) {
 
         // No need to check not active DM rows
-        if ( eeprom_read( VSCP_EEPROM_END + 8*i + VSCP_DM_POS_FLAGS ) & VSCP_DM_FLAG_ENABLED ) {
+        if ( eeprom_read( DECISION_MATRIX_EEPROM_START + 8*i + VSCP_DM_POS_FLAGS ) & VSCP_DM_FLAG_ENABLED ) {
 
             // build the mask
             // ==============
@@ -2224,13 +2212,13 @@ void calculateSetFilterMask( void )
 
             rowmask =
                     // Bit 9 of class mask
-                    ( (uint32_t)( eeprom_read( VSCP_EEPROM_END + 8*i + VSCP_DM_POS_FLAGS ) & VSCP_DM_FLAG_CLASS_MASK ) << 23 ) |
+                    ( (uint32_t)( eeprom_read( DECISION_MATRIX_EEPROM_START + 8*i + VSCP_DM_POS_FLAGS ) & VSCP_DM_FLAG_CLASS_MASK ) << 23 ) |
                     // Rest of class mask
-                    ( (uint32_t)eeprom_read( VSCP_EEPROM_END + 8*i + VSCP_DM_POS_CLASSMASK ) << 16 ) |
+                    ( (uint32_t)eeprom_read( DECISION_MATRIX_EEPROM_START + 8*i + VSCP_DM_POS_CLASSMASK ) << 16 ) |
                     // Type mask
-                    ( (uint32_t)eeprom_read( VSCP_EEPROM_END + 8*i + VSCP_DM_POS_TYPEMASK ) << 8 ) |
+                    ( (uint32_t)eeprom_read( DECISION_MATRIX_EEPROM_START + 8*i + VSCP_DM_POS_TYPEMASK ) << 8 ) |
                     // Hardcoded bit
-                    //( ( eeprom_read( VSCP_EEPROM_END + 8*i + VSCP_DM_POS_FLAGS ) & VSCP_DM_FLAG_HARDCODED ) << 20 ) |   
+                    //( ( eeprom_read( DECISION_MATRIX_EEPROM_START + 8*i + VSCP_DM_POS_FLAGS ) & VSCP_DM_FLAG_HARDCODED ) << 20 ) |
 					// OID  - handle later
 					0xff;
                     
@@ -2240,14 +2228,14 @@ void calculateSetFilterMask( void )
 
             rowfilter =
                     // Bit 9 of class filter
-                    ( (uint32_t)( eeprom_read( VSCP_EEPROM_END + 8*i + VSCP_DM_POS_FLAGS ) & VSCP_DM_FLAG_CLASS_FILTER ) << 24 ) |
+                    ( (uint32_t)( eeprom_read( DECISION_MATRIX_EEPROM_START + 8*i + VSCP_DM_POS_FLAGS ) & VSCP_DM_FLAG_CLASS_FILTER ) << 24 ) |
                     // Rest of class filter
-                    ( (uint32_t)eeprom_read( VSCP_EEPROM_END + 8*i + VSCP_DM_POS_CLASSFILTER ) << 16 ) |
+                    ( (uint32_t)eeprom_read( DECISION_MATRIX_EEPROM_START + 8*i + VSCP_DM_POS_CLASSFILTER ) << 16 ) |
                     // Type filter
-                    ( (uint32_t)eeprom_read( VSCP_EEPROM_END + 8*i + VSCP_DM_POS_TYPEFILTER ) << 8 ) |
+                    ( (uint32_t)eeprom_read( DECISION_MATRIX_EEPROM_START + 8*i + VSCP_DM_POS_TYPEFILTER ) << 8 ) |
                     // OID Mask cleared if not same OID for all or one or more
                     // rows don't have OID check flag set.
-                    eeprom_read( VSCP_EEPROM_END + 8*i );
+                    eeprom_read( DECISION_MATRIX_EEPROM_START + 8*i );
 
             if ( 0 == i ) filter = rowfilter;   // Hack for first iteration loop
 
@@ -2261,7 +2249,7 @@ void calculateSetFilterMask( void )
             for ( j=0; j<32; j++ ) {
                 // If two bits are different we clear the mask bit
                 if ( ( ( filter >> j ) & 1 ) != ( ( rowfilter >> j ) & 1 ) ) {
-                    mask &= ~(1<<j);
+                    mask &= ~(1UL << j);
                 }
             }
 
@@ -2272,30 +2260,19 @@ void calculateSetFilterMask( void )
             filter &= rowfilter;
 
             // Not check OID?
-            if ( !eeprom_read( VSCP_EEPROM_END + 8*i + VSCP_DM_POS_FLAGS ) & VSCP_DM_FLAG_CHECK_OADDR ) {
+            if ( !( eeprom_read( DECISION_MATRIX_EEPROM_START + 8*i + VSCP_DM_POS_FLAGS ) & VSCP_DM_FLAG_CHECK_OADDR ) ) {
                 // No should not be checked for this position
                 // This mean that we can't filter on a specific OID
                 // so mask must be a don't care
                 mask &= ~0xff;
             }
 
-            if ( i ) {
-                // If the current OID is different than the previous
-                // we accept all
-                for (j = 0; j < 8; j++) {
-                    if ((lastOID >> i & 1)
-                            != (eeprom_read(VSCP_EEPROM_END + 8*i ) >> i & 1)) {
-                        mask &= (1 << i);
-                    }
-                }
-
-                lastOID = eeprom_read(VSCP_EEPROM_END + 8*i );
-
-            } 
-            else {
-                // First round we just store the OID
-                lastOID = eeprom_read(VSCP_EEPROM_END + 8*i );
+            currentOID = eeprom_read( DECISION_MATRIX_EEPROM_START + 8*i );
+            if ( haveLastOID && ( lastOID != currentOID ) ) {
+                mask &= ~0xffUL;
             }
+            lastOID = currentOID;
+            haveLastOID = TRUE;
 
         }
     }

@@ -7,6 +7,8 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- Fixed counter reload values, alarm bits, and decision-matrix CAN filters.
+- Corrected spelling in firmware and documentation.
 - Updated license to CERN (647b2be)
 - Added terminator picture (bd5619b)
 - Removed old manual (7b4a4b0)
@@ -14,7 +16,7 @@ tagged, rename **Unreleased** to the version and date, and start a new
 - Fixed link to firmware (db7ad30)
 - Fixed link to issues (8e3e33b)
 - Changed license to MIT (3c556c9)
-- Fixed links to chnaged URL's (c737308)
+- Fixed links to changed URLs (c737308)
 - Fixed compiler configuration for old xc8 v1.21 (c510941)
 - Renamed files to update to latest naming convention (3c4e233)
 - Smaller VSCP logo on cover page (1cb9444)
@@ -34,7 +36,7 @@ tagged, rename **Unreleased** to the version and date, and start a new
 - Added missing file (board layout) (3729854)
 - Fixed path to schematics (c3ca213)
 - Added .nojekyll (387252f)
-- Fixed link thta is wrong (0e39598)
+- Fixed link that is wrong (0e39598)
 - Set theme jekyll-theme-hacker (b0294e9)
 - Set theme jekyll-theme-cayman (7037c39)
 - Set theme jekyll-theme-cayman (cf589a2)

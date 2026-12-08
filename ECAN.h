@@ -71,7 +71,7 @@
  *
  * General purpose typedef's
  *
- * Remove these definations if they are already defined in one of your
+ * Remove these definitions if they are already defined in one of your
  * application files.
  ********************************************************************/
 //typedef enum _BOOL { FALSE = 0, TRUE } BOOL;
@@ -1051,7 +1051,7 @@ void ECANSetOperationMode(ECAN_OP_MODE mode);
  *
  * Note 1:          Parameter buffer must be a constant symbol of either
  *                  B0, B1, B2, B3, B4 or B5.
- *                  A variable paraemter would result in compiler error.
+ *                  A variable parameter would result in compiler error.
  *
  *                  e.g. ECANSetBnTxRxMode(myBuffer, ECAN_RECEIVE_ALL_VALID)
  *                       would not compiler
@@ -1632,7 +1632,7 @@ void _CANIDToRegs(BYTE* ptr,
     /*
      * Following are special defs to overcome compiler problem
      * at the time of this re-write.
-     * Set following line to "#if 0" after verifiying correct
+     * Set following line to "#if 0" after verifying correct
      * compiler behavior.
      */
     #if 0

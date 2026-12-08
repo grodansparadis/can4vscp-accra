@@ -102,7 +102,7 @@
 #define MEASUREMENT_CTRL_UNIT0              0x08    // Unit low bit
 #define MEASUREMENT_CTRL_UNIT1              0x10    // Unit high bit
 #define MEASUREMENT_CTRL_CLASS_BIT_8        0x40    // Bit 8 of the class
-#define MEASUREMENT_CTRL_ENABLED            0x80    // Enable measuement calculations
+#define MEASUREMENT_CTRL_ENABLED            0x80    // Enable measurement calculations
 
 #define MEASUREMENT_CTRL_UNIT_MASK          0b00011000
         
@@ -264,10 +264,10 @@
 #define REG0_ACCRA_FREQ_REPORT_INTERVAL_CH2         80
 #define REG0_ACCRA_FREQ_REPORT_INTERVAL_CH3         81
 
-#define REG0_ACCRA_MESURMENT_REPORT_INTERVAL_CH0    82
-#define REG0_ACCRA_MESURMENT_REPORT_INTERVAL_CH1    83
-#define REG0_ACCRA_MESURMENT_REPORT_INTERVAL_CH2    84
-#define REG0_ACCRA_MESURMENT_REPORT_INTERVAL_CH3    85
+#define REG0_ACCRA_MEASUREMENT_REPORT_INTERVAL_CH0    82
+#define REG0_ACCRA_MEASUREMENT_REPORT_INTERVAL_CH1    83
+#define REG0_ACCRA_MEASUREMENT_REPORT_INTERVAL_CH2    84
+#define REG0_ACCRA_MEASUREMENT_REPORT_INTERVAL_CH3    85
 
 #define REG0_ACCRA_LINEARIZATION_EVENT_SETTING_CH0  86
 #define REG0_ACCRA_LINEARIZATION_EVENT_CLASS_CH0    87
@@ -453,9 +453,9 @@
 
 //      Page 3
 
-#define DESCION_MATRIX_PAGE                     3
-#define DESCION_MATRIX_ROWS                     4
-#define REG_DESCION_MATRIX                      0    // Start of matrix
+#define DECISION_MATRIX_PAGE                     3
+#define DECISION_MATRIX_ROWS                     4
+#define REG_DECISION_MATRIX                      0    // Start of matrix
 
 #define NUMBER_OF_REGISTER_PAGES                5
 

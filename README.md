@@ -39,7 +39,7 @@ All VSCP modules contains information of there own setup, manual, hardware versi
   * Binary release files is available [here](https://github.com/grodansparadis/can4vscp-accra/releases)
 
 ### MDF - Module Description File(s)
-  * [MDF file version: 6 Release date: 2024-04-22](http://www.eurosource.se/accra_1.xml)
+  * [MDF file version: 7 Release date: 2026-12-10](http://www.eurosource.se/accra_1.xml)
 
 ### Support
 If you need support, please open an issue in the [GitHub repository](https://github.com/grodansparadis/can4vscp-accra/issues).

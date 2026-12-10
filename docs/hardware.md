@@ -136,7 +136,7 @@ the nickname discovery process.
 | LED      | Description  |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Steady   | No error. Firmware running.    |
-| Blinking | Module is going through the [nickname discovery process](http://www.vscp.org/docs/vscpspec/doku.php?id=vscp_level_i_specifics#address_or_nickname_assignment_for_level_i_nodes). |
+| Blinking | Module is going through the [nickname discovery process](https://grodansparadis.github.io/vscp-doc-spec/#/./vscp_level_i_specifics?id=address-or-nickname-assignment). |
 
 ### CAN
 

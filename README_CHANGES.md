@@ -7,6 +7,7 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- Documentation: removed docs/start.md, an old start page with broken links that was not in the menu
 - Documentation and MDF (version 7): the count event is CLASS1.MEASUREMENT type 1, the alarm event is type 2 and the frequency value is an integer, as in the firmware
 - Documentation: replaced dead links and restored missing pictures
 - Fixed measurement float byte order (now MSB first) and class bit 8 (256, not 512).

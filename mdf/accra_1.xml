@@ -4,8 +4,8 @@
 <module>
     <name>Accra counter module</name>
     <model>B</model>
-    <version>6</version>
-    <changed>2024-04-22</changed>
+    <version>7</version>
+    <changed>2026-12-10</changed>
     <description lang="en">
         With this VSCP module it is possible to count pulses and measure frequency 
         on four channels.
@@ -2375,7 +2375,7 @@
     
     <events>
     
-        <event class="0x00f" type="0x06" >
+        <event class="0x00A" type="0x01" >
             <name lang="en">Counter data</name>                     
             <description lang="en">
             Count data steam event sent on regular intervals if activated. Coding: Integer. Unit: none.  
@@ -2415,7 +2415,7 @@
             </data>
         </event>
         
-        <event class="0x001" type="0x01" >
+        <event class="0x001" type="0x02" >
             <name lang="en">Alarm occurred</name>                    
             <description lang="en">
             If an alarm is armed this event is sent when it occurs and the corresponding 
@@ -2458,25 +2458,25 @@
             <data offset="1" >                      
             <name lang="en">Frequency 32-bit value (MSB)</name>
             <description lang="en">
-            Frequency value as 32-bit floating point value with MSB in first byte.
+            Frequency value as 32-bit integer with MSB in first byte.
             </description>          
             </data>
             <data offset="2" >                      
             <name lang="en">Frequency 32-bit value</name>
             <description lang="en">
-            Frequency value as 32-bit floating point value with MSB in first byte.
+            Frequency value as 32-bit integer with MSB in first byte.
             </description>          
             </data>
             <data offset="3" >                      
             <name lang="en">Frequency 32-bit value</name>
             <description lang="en">
-            Frequency value as 32-bit floating point value with MSB in first byte.
+            Frequency value as 32-bit integer with MSB in first byte.
             </description>          
             </data>
             <data offset="4" >                      
             <name lang="en">Frequency 32-bit value (LSB)</name>
             <description lang="en">
-            Frequency value as 32-bit floating point value with MSB in first byte.
+            Frequency value as 32-bit integer with MSB in first byte.
             </description>          
             </data>
         </event>

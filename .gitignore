@@ -51,3 +51,6 @@
 /Accra.X/nbproject/*.mk
 /Accra.X/nbproject/*.bash
 /Accra.X/nbproject/private/*.xml
+
+# PDF manual made locally (docs tools/make-pdf.mjs)
+/docs/can4vscp-accra.pdf
